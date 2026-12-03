@@ -19,3 +19,9 @@ Inventory and drawer changes use an exclusive lock and an atomic file replacemen
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+### Changes in version 1.9
+
+* **Undo** appears for 15 seconds after using one pack or deleting an item. It reverses your most recent removal. Restoring one pack preserves concurrent edits. Restoring a deleted row requires its original drawer to still exist.
+* Choose **Rename** on a drawer to give it an optional name. Both computers see the name. Save a blank name to show just the drawer number.
+* **Copy** opens a new batch in the entry form with one unopened pack. The name, category, drawer, label date and fridge flag are prefilled. Change the date and press **Add**.

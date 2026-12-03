@@ -58,3 +58,8 @@ Odebrat lze jen prázdnou zásuvku, i když je zapnuté hledání nebo filtr.
 + adds a drawer. − in a drawer header removes that drawer only when empty.
 Το + προσθέτει συρτάρι. Το − στην κεφαλίδα αφαιρεί το συγκεκριμένο συρτάρι
 μόνο όταν είναι άδειο. Και οι δύο ενέργειες ζητούν επιβεβαίωση.
+
+1.9 · Zpět / Undo / Αναίρεση
+Po odebrání kusu nebo smazání položky můžete poslední akci 15 sekund vrátit.
+„Přejmenovat“ přidá vlastní název zásuvky. Prázdný název ponechá jen číslo.
+„Kopírovat“ připraví nové neotevřené balení. Upravte datum a klikněte na „Přidat“.
