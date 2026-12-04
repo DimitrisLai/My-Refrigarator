@@ -7,6 +7,12 @@ using System.Linq;
 using System.Windows.Forms;
 using System.Xml;
 
+[assembly: System.Reflection.AssemblyTitle("My Freezer")]
+[assembly: System.Reflection.AssemblyProduct("My Freezer")]
+[assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.0.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("2.0 FINAL")]
+
 static partial class Uloziste {
     static string Backups { get { return Path.Combine(Path.GetDirectoryName(cesta), "Backups"); } }
     const string BeforeRestore = "before-restore.dat";
@@ -147,9 +153,9 @@ partial class Okno {
         {"Náhled společných zásob","Shared inventory preview","Προεπισκόπηση κοινών αποθεμάτων"}
     };
 
-    Zasoby WriteStock(Action<Zasoby> change) {
+    Zasoby WriteStock(Action<Zasoby> change, string seenRestoreId) {
         return Uloziste.Store(data => {
-            if (currentStock.RestoreId != data.RestoreId)
+            if (seenRestoreId != data.RestoreId)
                 throw new InvalidOperationException("Zásoby se změnily. Otevřete náhled znovu.");
             change(data);
         }, !pripraveno);
@@ -382,6 +388,14 @@ partial class Okno {
                 }
                 if(releaseWords.Cast<string>().Any(string.IsNullOrWhiteSpace))throw new Exception("Missing translation");
             }
+            string oldGeneration=currentStock.RestoreId;
+            var previewBeforeChange=Uloziste.ReadPreview(Uloziste.ListBackups().Single());
+            LoadSnapshot(Uloziste.Restore(previewBeforeChange));
+            try {
+                WriteStock(data=>data.AddDrawer(),oldGeneration);
+                throw new Exception("A pending confirmation crossed a restore");
+            } catch(InvalidOperationException) {}
+            if(Uloziste.Store(null,false).Drawers.Length!=3)throw new Exception("Stale write changed drawers");
             language=0;
         }
     }

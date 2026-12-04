@@ -34,14 +34,14 @@ Three printable, offline guides are included in the ZIP.
 
 ## Windows release checks
 
-The Windows workflow builds the desktop app, runs the following checks, extracts the release ZIP and runs the self-test again on the packaged executable. The release notes link to the run for the published build.
+Version 2.0 FINAL passed the Windows checks listed below. The packaged executable also passed after extracting the ZIP. Open **Passed Windows checks** in the [2.0 release notes](https://github.com/DimitrisLai/My-Refrigarator/releases/tag/v2.0) to see the run for this download.
 
 | Area | What the checks exercise |
 | --- | --- |
 | Upgrade and shared access | Legacy quantities/categories, 1.9 drawer names and numbers, concurrent writes, non-empty drawer protection |
 | Inventory and interface | Add three packs with one open, open and consume via the grid, copy a batch, undo after a concurrent edit, language strings |
 | Dates and daily suggestions | Input formats, leap dates, calculated dates, 30-day filter, top-five ordering, empty inventory |
-| Recovery | Original bytes before the first daily change, retention of seven days, preview contents, stale preview rejection, restore and rollback, invalid backup handling |
+| Recovery | Original bytes before the first daily change, retention of seven days, preview contents, stale preview and pending confirmation rejection, restore and rollback, invalid backup handling |
 | Distribution | Windows compilation, three PDFs in the ZIP, extracted EXE self-test, downloadable release ZIP and SHA-256 verification |
 
 To run the inventory self-test locally, launch `Mrazak.exe --overit` from the extracted folder. It uses a disposable test inventory. The Windows workflow also exercises the form and grid. For a source build, run **Instalovat.cmd** on Windows 10 or 11 with .NET Framework 4.x.

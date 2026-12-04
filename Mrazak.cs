@@ -436,6 +436,7 @@ partial class Okno : Form {
         return name==""?id.ToString():id+" · "+name;
     }
     void RenameDrawer(int id){
+        string seenRestoreId=currentStock.RestoreId;
         string old=currentStock.NameOf(id);
         using(var form=new Form{Text=T("Název zásuvky")+" "+id,StartPosition=FormStartPosition.CenterParent,
               ClientSize=new Size(355,84),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,Font=Font}){
@@ -445,16 +446,17 @@ partial class Okno : Form {
             form.Controls.AddRange(new Control[]{input,ok,cancelName});form.AcceptButton=ok;form.CancelButton=cancelName;
             ApplyAppearance(form);input.SelectAll();
             if(form.ShowDialog(this)!=DialogResult.OK || input.Text.Trim()==old)return;
-            try{LoadSnapshot(WriteStock(data=>data.Rename(id,old,input.Text)));}
+            try{LoadSnapshot(WriteStock(data=>data.Rename(id,old,input.Text),seenRestoreId));}
             catch(Exception ex){MessageBox.Show(this,T(ex.Message),T("Název zásuvky"));Obnovit();}
         }
     }
     void ChangeDrawer(int? id){
+        string seenRestoreId=currentStock.RestoreId;
         string title=T(id.HasValue?"Odebrat zásuvku":"Přidat zásuvku");
         string question=id.HasValue?string.Format(T("Odebrat prázdnou zásuvku {0}?"),id.Value):T("Přidat novou prázdnou zásuvku?");
         if(MessageBox.Show(this,question,title,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         try{
-            LoadSnapshot(WriteStock(data=>{if(id.HasValue)data.RemoveDrawer(id.Value);else data.AddDrawer();}));
+            LoadSnapshot(WriteStock(data=>{if(id.HasValue)data.RemoveDrawer(id.Value);else data.AddDrawer();},seenRestoreId));
         }catch(Exception ex){MessageBox.Show(this,T(ex.Message),title);Obnovit();}
     }
     void LoadSnapshot(Zasoby data){
@@ -525,9 +527,10 @@ partial class Okno : Form {
         foreach(float w in widths)p.ColumnStyles.Add(w<0?new ColumnStyle(SizeType.Percent,100):new ColumnStyle(SizeType.Absolute,w));return p;
     }
     void Obnovit(){Ulozit(null);}
-    bool Ulozit(Action<List<Potravina>> action){
+    bool Ulozit(Action<List<Potravina>> action){return Ulozit(action,currentStock.RestoreId);}
+    bool Ulozit(Action<List<Potravina>> action,string seenRestoreId){
         try {
-            LoadSnapshot(action==null?Uloziste.Store(null,!pripraveno):WriteStock(data=>action(data.Polozky)));pripraveno=true;
+            LoadSnapshot(action==null?Uloziste.Store(null,!pripraveno):WriteStock(data=>action(data.Polozky),seenRestoreId));pripraveno=true;
             stav.ForeColor=dark?Color.PaleTurquoise:teal;stav.Text=T("Sdílený soubor   ·   mrazak.dat");return true;
         } catch(Exception ex){
             stav.ForeColor=dark?Color.LightSalmon:Color.Firebrick;stav.Text=T("Soubor se nepodařilo načíst nebo uložit. Zkontrolujte sdílenou složku.");
@@ -566,6 +569,7 @@ partial class Okno : Form {
     void Akce(DataGridView g,int row,int col){
         if(row<0 || col<2 || col==6 || (col>7 && col!=10))return;
         var x=(Potravina)g.Rows[row].Tag;
+        string seenRestoreId=currentStock.RestoreId;
         if(col==4 || col==10){
             if((upravovana!=null || nazev.Text.Trim().Length>0) && MessageBox.Show(this,T("Zahodit rozpracovanou úpravu?"),T("Upravit potravinu"),MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
             bool copy=col==10;upravovana=copy?null:x;jmenoPole.Text=T(copy?"Nová potravina":"Úprava potraviny");add.Text=T(copy?"Přidat":"Uložit");cancel.Visible=true;
@@ -580,8 +584,12 @@ partial class Okno : Form {
             if(current==null)throw new IOException(T("Potravinu již někdo smazal."));
             if(col==2)ChangeOne(items,current,!x.Otevreno);
             else if(col==3)current.ZLednice=!x.ZLednice;
-            else removed=Removal.Take(items,current,col==5);
-        });
+            else {
+                if(col==5 && (current.Pocet!=x.Pocet || current.Nazev!=x.Nazev))
+                    throw new InvalidOperationException("Položka byla mezitím změněna.");
+                removed=Removal.Take(items,current,col==5);
+            }
+        },seenRestoreId);
         if(saved && removed!=null)Remember(removed);
     }
     static IOrderedEnumerable<Potravina> SeraditPodleTerminu(IEnumerable<Potravina> polozky,bool sestupne) {
