@@ -1,65 +1,9 @@
-MŮJ MRAZÁK  |  Windows 10 / 11
-─────────────────────────────
+Můj mrazák · My Freezer · Η κατάψυξή μου  |  2.0 FINAL
 
-První spuštění
-1. Rozbalte celý ZIP do společné síťové složky. Oba uživatelé v ní
-   potřebují právo vytvářet, měnit a mazat soubory.
-2. Jednou spusťte Instalovat.cmd. Vytvoří Mrazak.exe pomocí .NET Frameworku
-   ve Windows a na dočasných datech ve složce ověří souběžný zápis.
-   Po úspěšné instalaci se aplikace otevře a vytvoří mrazak.dat.
-3. Na obou počítačích otevírejte Mrazak.exe v téže sdílené složce.
-   Na plochu si můžete dát zástupce tohoto souboru.
+Česky     Manuals\Cesky.pdf
+Ελληνικά  Manuals\Ellinika.pdf
+English   Manuals\English.pdf
 
-Použití
-• Napište název potraviny, zadejte datum (31012027 nebo 31.01.2027) a příslušnou zásuvku.
-  U načatého balení zaškrtněte „Otevřeno“. Klikněte na „Přidat“.
-• Kategorie je nepovinná. Vyberte ji při přidání nebo přes „Upravit“.
-  První prázdná volba výběr zruší. Každá nová položka začíná bez kategorie.
-• Do pole „Počet ks“ zadejte počet stejných balení, například Máslo, 2 ks.
-  „−1 ks“ odebere jeden kus. Po odebrání posledního kusu řádek zmizí.
-  Pro balení s jiným datem spotřeby přidejte samostatný řádek.
-• Tlačítko „Upravit“ načte řádek do horního formuláře. Změňte údaje
-  nebo zásuvku a klikněte na „Uložit“. „Zrušit“ úpravu zahodí.
-• Kliknutím na záhlaví „Potravina“, „Datum spotřeby“ nebo „Spotřebovat do“ přepnete pořadí v dané zásuvce.
-• „Z lednice“ označuje původně chlazenou potravinu uloženou do mrazáku.
-  Zaškrtnutí lze změnit přímo v řádku. U běžných potravin datum zčervená
-  jeden kalendářní měsíc před spotřebou. U potravin z lednice zčervená
-  tři kalendářní měsíce po uvedeném datu spotřeby.
-• „Datum spotřeby“ uchovává zadané datum. „Spotřebovat do“ ukazuje
-  stejné datum, u položek „Z lednice“ o tři kalendářní měsíce později.
-  Od následujícího dne je celý řádek žlutý.
-• Balení lze kdykoli označit jako otevřené kliknutím na políčko v řádku.
-• „Smazat“ po potvrzení potravinu trvale odstraní.
-• Hledání prochází názvy i kategorie ve všech zásuvkách. „maso“ najde například
-  „kuřecí maso“, „vepřové maso“ i „maso vepřové“. „Vymazat“ zruší filtr.
-• Ve výchozím pořadí jsou nejdříve potraviny s nejbližším datem spotřeby.
-  Změny druhého uživatele se načítají přibližně každé tři sekundy.
-
-Společná data
-Používejte skutečnou síťovou složku, například sdílení Windows nebo NAS.
-Dvě místní kopie synchronizované cloudem nemají společný zámek.
-mrazak.dat obsahuje zásoby. Soubor mrazak.dat.lock zajišťuje zápis vždy
-jen jednoho uživatele. Ponechte oba ve složce. Pro zálohu po zavření
-aplikace zkopírujte mrazak.dat. Opakovaná instalace existující zásoby zachová.
-
-
-Verze 1.7 / Version 1.7 / Έκδοση 1.7
-Čeština, English, Ελληνικά: vpravo nahoře / top right / πάνω δεξιά.
-Jazyk a tmavý režim se pamatují pro daného uživatele Windows.
-Language and dark mode are saved for your Windows user on this PC.
-Η γλώσσα και το θέμα αποθηκεύονται για τον χρήστη των Windows στον συγκεκριμένο υπολογιστή.
-Brzy spotřebovat / Due soon / Λήγουν σύντομα:
-položky do 30 dnů včetně prošlých / items due within 30 days, including overdue items /
-προϊόντα με προθεσμία μέσα σε 30 ημέρες, μαζί με όσα την έχουν περάσει.
-
-1.8  ·  Zásuvky / Drawers / Συρτάρια
-+ přidá zásuvku, − v záhlaví ji odebere. Obě změny potvrďte.
-Odebrat lze jen prázdnou zásuvku, i když je zapnuté hledání nebo filtr.
-+ adds a drawer. − in a drawer header removes that drawer only when empty.
-Το + προσθέτει συρτάρι. Το − στην κεφαλίδα αφαιρεί το συγκεκριμένο συρτάρι
-μόνο όταν είναι άδειο. Και οι δύο ενέργειες ζητούν επιβεβαίωση.
-
-1.9 · Zpět / Undo / Αναίρεση
-Po odebrání kusu nebo smazání položky můžete poslední akci 15 sekund vrátit.
-„Přejmenovat“ přidá vlastní název zásuvky. Prázdný název ponechá jen číslo.
-„Kopírovat“ připraví nové neotevřené balení. Upravte datum a klikněte na „Přidat“.
+Rozbalte celý ZIP a otevřete Mrazak.exe.
+Αποσυμπίεσε ολόκληρο το ZIP και άνοιξε το Mrazak.exe.
+Extract the complete ZIP and open Mrazak.exe.

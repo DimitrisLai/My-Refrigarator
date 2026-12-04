@@ -1,27 +1,57 @@
 # My Freezer · Můj mrazák · Η κατάψυξή μου
 
-A Windows desktop freezer inventory for a household. Each person can use Czech, English or Greek and choose a light or dark theme while working with the same inventory.
+**2.0 FINAL · Final planned feature release for 2026**
 
-## Install or update
+A shared freezer inventory for Windows households. Find the drawer, see which pack is open and choose what to take out today. Each Windows user can choose Czech, Greek or English and a light or dark theme.
 
-Download the Windows ZIP from [Releases](https://github.com/DimitrisLai/My-Refrigarator/releases). Close the application on both computers before updating. Extract the package into the existing shared folder and open **Mrazak.exe**. To compile from source instead, run **Instalovat.cmd** on Windows 10 or 11 with .NET Framework 4.x. Both users need write access to the same network folder. Keep a backup of **mrazak.dat** before updating, and run the same app version on both computers.
+[![Download for Windows · 2.0 FINAL ZIP](https://img.shields.io/badge/Download_for_Windows-2.0_FINAL_ZIP-086862?style=for-the-badge)](https://github.com/DimitrisLai/My-Refrigarator/releases/download/v2.0/Muj_Mrazak_Windows_2_0.zip)
 
-## Drawers and items
+[Direct ZIP download](https://github.com/DimitrisLai/My-Refrigarator/releases/download/v2.0/Muj_Mrazak_Windows_2_0.zip) · [Release notes and SHA-256](https://github.com/DimitrisLai/My-Refrigarator/releases/tag/v2.0)
 
-Start with three drawers. Click **+** above the drawers to add one, or **−** in the header of a specific drawer to remove it. Both actions require confirmation. A drawer containing any item will stay in place, even when filters hide all its contents. Move or use those items first. Drawer numbers stay stable. A removed number is not reused.
+[![Windows build, tests and packaging](https://github.com/DimitrisLai/My-Refrigarator/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/DimitrisLai/My-Refrigarator/actions/workflows/release.yml?query=branch%3Amain)
 
-Each item has a quantity, optional category, date, opened flag and an optional “from fridge” flag. The latter adds three calendar months to the app's calculated use-by date. The due-soon filter uses that date. Click the item or date headers to sort each drawer. Use the **−1** button on an item to consume one pack.
+## Start or update
 
-## Shared storage
+1. Close the app on both PCs. For an upgrade, keep a separate copy of your existing **mrazak.dat**.
+2. Extract the entire Windows ZIP into the shared app folder. Start **Mrazak.exe** on both PCs from that same location. A fresh installation starts with three drawers. Version 2.0 reads inventories from 1.9 and earlier.
+3. Both users need write access to the same Windows share or NAS folder. Inventory changes appear on the other PC after about three seconds. Two independent cloud-synced copies do not share the file lock.
 
-Inventory and drawer changes use an exclusive lock and an atomic file replacement. Both computers should open the same network copy. File-sync services that keep a local copy on each computer do not provide a shared lock. Preferences are local to each Windows user.
+## What's new in 2.0
+
+| Feature | At home |
+| --- | --- |
+| Open one pack | Click **Opened** on three closed bags of peas. The drawer now lists two closed bags and one open bag. Use **−1 pack** on the open row when it is empty. |
+| What to take out today? | See up to five rows from across all drawers. Past-date items are labelled for checking, followed by opened packs and the earliest remaining dates. Each row shows the drawer. |
+| Backup preview and restore | On the first change each day, the app takes a copy of the previous inventory. Keep the seven most recent change days. Preview a date before restoring it for both PCs. **Before last restore** provides a separate way back. |
+
+## User manuals
+
+Three printable, offline guides are included in the ZIP.
+
+| Česky | Ελληνικά | English |
+| --- | --- | --- |
+| [Uživatelská příručka (PDF)](Manuals/Cesky.pdf) | [Εγχειρίδιο χρήσης (PDF)](Manuals/Ellinika.pdf) | [User guide (PDF)](Manuals/English.pdf) |
+
+## Windows release checks
+
+The Windows workflow builds the desktop app, runs the following checks, extracts the release ZIP and runs the self-test again on the packaged executable. The release notes link to the run for the published build.
+
+| Area | What the checks exercise |
+| --- | --- |
+| Upgrade and shared access | Legacy quantities/categories, 1.9 drawer names and numbers, concurrent writes, non-empty drawer protection |
+| Inventory and interface | Add three packs with one open, open and consume via the grid, copy a batch, undo after a concurrent edit, language strings |
+| Dates and daily suggestions | Input formats, leap dates, calculated dates, 30-day filter, top-five ordering, empty inventory |
+| Recovery | Original bytes before the first daily change, retention of seven days, preview contents, stale preview rejection, restore and rollback, invalid backup handling |
+| Distribution | Windows compilation, three PDFs in the ZIP, extracted EXE self-test, downloadable release ZIP and SHA-256 verification |
+
+To run the inventory self-test locally, launch `Mrazak.exe --overit` from the extracted folder. It uses a disposable test inventory. The Windows workflow also exercises the form and grid. For a source build, run **Instalovat.cmd** on Windows 10 or 11 with .NET Framework 4.x.
+
+## Everyday controls
+
+Search by product name or category across all drawers. Use **Due soon** to show past-due dates and the next 30 days. Click a name or date heading to sort. **Copy** prepares one closed pack as a new batch. **Undo** is available for 15 seconds after using or deleting a pack. Give drawers names, add new ones with **+**, or use **−** on an empty drawer.
+
+The **From fridge** flag adds three calendar months to the label date for household tracking. The displayed date is a planning preference. Follow the product label and storage instructions.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
-
-### Changes in version 1.9
-
-* **Undo** appears for 15 seconds after using one pack or deleting an item. It reverses your most recent removal. Restoring one pack preserves concurrent edits. Restoring a deleted row requires its original drawer to still exist.
-* Choose **Rename** on a drawer to give it an optional name. Both computers see the name. Save a blank name to show just the drawer number.
-* **Copy** opens a new batch in the entry form with one unopened pack. The name, category, drawer, label date and fridge flag are prefilled. Change the date and press **Add**.
+[MIT](LICENSE)

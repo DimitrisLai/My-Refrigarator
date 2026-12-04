@@ -10,6 +10,12 @@ using System.Linq;
 using System.Windows.Forms;
 
 public class Potravina {
+    public Potravina CopyPack() {
+        var copy = (Potravina)MemberwiseClone();
+        copy.Id = Guid.NewGuid().ToString("N");
+        copy.Pocet = 1;
+        return copy;
+    }
     public string Id, Nazev, Datum;
     public int Zasuvka;
     public int Pocet = 1;
@@ -53,6 +59,7 @@ class Removal {
 }
 [XmlRoot("Mrazak")]
 public class Zasoby {
+    public string RestoreId;
     public int[] Drawers;
     public List<DrawerName> Names=new List<DrawerName>();
     public string NameOf(int id){
@@ -79,11 +86,11 @@ public class Zasoby {
     [XmlElement("Potravina")]
     public List<Potravina> Polozky = new List<Potravina>();
 }
-static class Uloziste {
+static partial class Uloziste {
     static string cesta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mrazak.dat");
     static readonly XmlSerializer serializer = new XmlSerializer(typeof(Zasoby));
     public static void OveritSdileni() {
-        cesta=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,".zkouska-"+Guid.NewGuid().ToString("N")+".dat");
+        cesta=Path.Combine(Path.GetDirectoryName(cesta),"test-inventory.dat");
         try {
             File.WriteAllText(cesta,"<Mrazak><Potravina><Id>legacy</Id><Zasuvka>2</Zasuvka></Potravina></Mrazak>");
             if(Nacist(null,false).Single().Pocet!=1)throw new IOException("Kontrola starších zásob se nezdařila.");
@@ -147,15 +154,12 @@ static class Uloziste {
             Zasoby data;
             bool nove=false;
             try {
-                using (FileStream f=File.OpenRead(cesta))
-                using (XmlReader reader=XmlReader.Create(f,new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null }))
-                    data=(Zasoby)serializer.Deserialize(reader);
+                data = ReadStock(cesta);
             } catch(FileNotFoundException) {
                 if (!prvni) throw;
                 data=new Zasoby(); nove=true;
             }
-            if(data.Drawers==null)data.Drawers=new[]{1,2,3};
-            data.LastDrawerId=Math.Max(data.LastDrawerId,data.Drawers.DefaultIfEmpty(0).Max());
+            Normalize(data);
             if(change!=null){
                 change(data);
                 if(data.Polozky.Any(x=>!data.Drawers.Contains(x.Zasuvka)))
@@ -168,14 +172,17 @@ static class Uloziste {
                         serializer.Serialize(f,data); f.Flush(true);
                     }
                     if(nove) File.Move(tmp,cesta);
-                    else File.Replace(tmp,cesta,null);
+                    else {
+                        SaveDaily(DateTime.Today);
+                        File.Replace(tmp,cesta,null);
+                    }
                 } finally { if(File.Exists(tmp)) File.Delete(tmp); }
             }
             return data;
         }
     }
 }
-class Okno : Form {
+partial class Okno : Form {
     static readonly string[,] words={
         {"Přidat zásuvku","Add drawer","Προσθήκη συρταριού"},
         {"Odebrat zásuvku","Remove drawer","Αφαίρεση συρταριού"},
@@ -245,6 +252,8 @@ class Okno : Form {
     };
     static int language;
     static string T(string key){
+        for(int i=0;i<releaseWords.GetLength(0);i++)
+            if(releaseWords[i,0]==key)return releaseWords[i,language];
         for(int i=0;i<words.GetLength(0);i++)
             if(words[i,0]==key)return words[i,language];
         return key;
@@ -336,6 +345,7 @@ class Okno : Form {
     }
     void RefreshInterface(){
         foreach(var entry in captions)entry.Key.Text=T(entry.Value);
+        Text=T("Můj mrazák")+" 2.0 FINAL";
         jmenoPole.Text=T(upravovana==null?"Nová potravina":"Úprava potraviny");
         add.Text=T(upravovana==null?"Přidat":"Uložit");
         foreach(var g in tab)TranslateGrid(g);
@@ -357,6 +367,7 @@ class Okno : Form {
             ((DataGridViewButtonColumn)g.Columns[4]).Text=T("Upravit");
             ((DataGridViewButtonColumn)g.Columns[5]).Text=T("Smazat");
             ((DataGridViewButtonColumn)g.Columns[7]).Text=T("−1 ks");
+            g.Columns[2].ToolTipText=T("Změnit stav jednoho balení");
             g.Columns[3].ToolTipText=T("Původně chlazená potravina uložená do mrazáku");
             g.Columns[6].ToolTipText=T("Počet kusů");g.Columns[7].ToolTipText=T("Odebrat jeden kus");
     }
@@ -393,10 +404,14 @@ class Okno : Form {
         cancel.Text="Zrušit";cancel.Visible=false;cancel.Click+=(s,e)=>KonecUpravy();
         Control[] fields={nazev,datum,vyber,pocet,kategorie,otevreno,lednice,add,cancel};for(int i=0;i<fields.Length;i++){fields[i].Dock=DockStyle.Top;form.Controls.Add(fields[i],i,1);}add.Height=cancel.Height=30;
         add.Click+=(s,e)=>Pridat();nazev.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Pridat();}};
-        var headBar=Radek(new float[]{-1,60});
+        var headBar=Radek(new float[]{-1,194,165,60});
+        var todayButton=new Button{Text="Co dnes vyndat?",Dock=DockStyle.Fill};
+        todayButton.Click+=(sender,args)=>ShowToday();headBar.Controls.Add(todayButton,1,0);
+        var backupsButton=new Button{Text="Zálohy",Dock=DockStyle.Fill};
+        backupsButton.Click+=(sender,args)=>ShowBackups();headBar.Controls.Add(backupsButton,2,0);
         headBar.Controls.Add(new Label{Text="Obsah zásuvek",Font=new Font("Segoe UI Semibold",13),Dock=DockStyle.Fill},0,0);
         var plus=new Button{Text="+",Dock=DockStyle.Fill,AccessibleName="Přidat zásuvku"};
-        plus.Click+=(sender,args)=>ChangeDrawer(null);headBar.Controls.Add(plus,1,0);panel.Controls.Add(headBar,0,3);
+        plus.Click+=(sender,args)=>ChangeDrawer(null);headBar.Controls.Add(plus,3,0);panel.Controls.Add(headBar,0,3);
         var scroll=new Panel{Dock=DockStyle.Fill,AutoScroll=true};
         shelves.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         scroll.Controls.Add(shelves);panel.Controls.Add(scroll,0,4);
@@ -430,7 +445,7 @@ class Okno : Form {
             form.Controls.AddRange(new Control[]{input,ok,cancelName});form.AcceptButton=ok;form.CancelButton=cancelName;
             ApplyAppearance(form);input.SelectAll();
             if(form.ShowDialog(this)!=DialogResult.OK || input.Text.Trim()==old)return;
-            try{LoadSnapshot(Uloziste.Store(data=>data.Rename(id,old,input.Text),false));}
+            try{LoadSnapshot(WriteStock(data=>data.Rename(id,old,input.Text)));}
             catch(Exception ex){MessageBox.Show(this,T(ex.Message),T("Název zásuvky"));Obnovit();}
         }
     }
@@ -439,10 +454,11 @@ class Okno : Form {
         string question=id.HasValue?string.Format(T("Odebrat prázdnou zásuvku {0}?"),id.Value):T("Přidat novou prázdnou zásuvku?");
         if(MessageBox.Show(this,question,title,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         try{
-            LoadSnapshot(Uloziste.Store(data=>{if(id.HasValue)data.RemoveDrawer(id.Value);else data.AddDrawer();},false));
+            LoadSnapshot(WriteStock(data=>{if(id.HasValue)data.RemoveDrawer(id.Value);else data.AddDrawer();}));
         }catch(Exception ex){MessageBox.Show(this,T(ex.Message),title);Obnovit();}
     }
     void LoadSnapshot(Zasoby data){
+        if(pripraveno && currentStock.RestoreId!=data.RestoreId){ForgetRemoval();KonecUpravy();}
         bool labelsChanged=data.Drawers.Any(id=>currentStock.NameOf(id)!=data.NameOf(id));
         currentStock=data;seznam=data.Polozky;
         if(labelsChanged || !drawerIds.SequenceEqual(data.Drawers))BuildDrawers(data.Drawers);
@@ -511,7 +527,7 @@ class Okno : Form {
     void Obnovit(){Ulozit(null);}
     bool Ulozit(Action<List<Potravina>> action){
         try {
-            LoadSnapshot(Uloziste.Store(action==null?(Action<Zasoby>)null:data=>action(data.Polozky),!pripraveno));pripraveno=true;
+            LoadSnapshot(action==null?Uloziste.Store(null,!pripraveno):WriteStock(data=>action(data.Polozky)));pripraveno=true;
             stav.ForeColor=dark?Color.PaleTurquoise:teal;stav.Text=T("Sdílený soubor   ·   mrazak.dat");return true;
         } catch(Exception ex){
             stav.ForeColor=dark?Color.LightSalmon:Color.Firebrick;stav.Text=T("Soubor se nepodařilo načíst nebo uložit. Zkontrolujte sdílenou složku.");
@@ -531,7 +547,7 @@ class Okno : Form {
         var original=upravovana;
         if(original==null){
             var x=new Potravina{Id=Guid.NewGuid().ToString("N"),Nazev=n,Kategorie=categories[kategorie.SelectedIndex],Datum=den,ZapsaneDatum=datum.Text.Trim(),Zasuvka=drawer,Otevreno=otevreno.Checked,ZLednice=lednice.Checked,Pocet=(int)pocet.Value};
-            if(Ulozit(a=>a.Add(x))){cancel.Visible=false;nazev.Clear();otevreno.Checked=false;lednice.Checked=false;pocet.Value=1;kategorie.SelectedIndex=0;nazev.Focus();}
+            if(Ulozit(a=>{a.Add(x);if(x.Otevreno && x.Pocet>1){x.Otevreno=false;ChangeOne(a,x,true);}})){cancel.Visible=false;nazev.Clear();otevreno.Checked=false;lednice.Checked=false;pocet.Value=1;kategorie.SelectedIndex=0;nazev.Focus();}
             return;
         }
         if(Ulozit(a=>{
@@ -539,7 +555,8 @@ class Okno : Form {
             if(y==null)throw new IOException(T("Tato potravina už byla smazána."));
             if(y.Kategorie!=original.Kategorie || y.Nazev!=original.Nazev || y.Datum!=original.Datum || y.ZapsaneDatum!=original.ZapsaneDatum || y.Zasuvka!=original.Zasuvka || y.Otevreno!=original.Otevreno || y.ZLednice!=original.ZLednice || y.Pocet!=original.Pocet)
                 throw new IOException(T("Potravinu mezitím změnil druhý uživatel. Zrušte úpravu a znovu klikněte na Upravit."));
-            y.Nazev=n;y.Kategorie=categories[kategorie.SelectedIndex];y.Datum=den;y.ZapsaneDatum=datum.Text.Trim();y.Zasuvka=drawer;y.Otevreno=otevreno.Checked;y.ZLednice=lednice.Checked;y.Pocet=(int)pocet.Value;
+            y.Nazev=n;y.Kategorie=categories[kategorie.SelectedIndex];y.Datum=den;y.ZapsaneDatum=datum.Text.Trim();y.Zasuvka=drawer;y.ZLednice=lednice.Checked;y.Pocet=(int)pocet.Value;
+            if(y.Otevreno!=otevreno.Checked)ChangeOne(a,y,otevreno.Checked);
         }))KonecUpravy();
     }
     void KonecUpravy(){
@@ -561,7 +578,7 @@ class Okno : Form {
         bool saved=Ulozit(items=>{
             var current=items.FirstOrDefault(p=>p.Id==x.Id);
             if(current==null)throw new IOException(T("Potravinu již někdo smazal."));
-            if(col==2)current.Otevreno=!x.Otevreno;
+            if(col==2)ChangeOne(items,current,!x.Otevreno);
             else if(col==3)current.ZLednice=!x.ZLednice;
             else removed=Removal.Take(items,current,col==5);
         });
@@ -644,7 +661,9 @@ class Okno : Form {
                    || Potravina.CerveneDatum(expiry,false,new DateTime(2026,12,30)) || !Potravina.CerveneDatum(expiry,false,new DateTime(2026,12,31))
                    || !Potravina.CerveneDatum(expiry,false,boundary))
                     throw new Exception("Kontrola barevného upozornění se nezdařila.");
+                using(Uloziste.TestDirectory()){
                 Uloziste.OveritSdileni();
+                Uloziste.TestRelease();
                 if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true"){
                     using(var window=new Okno()){
                         window.BuildDrawers(new[]{1,2,3,4});
@@ -656,10 +675,12 @@ class Okno : Form {
                         window.Akce(window.tab[1],0,10);
                         if(window.upravovana!=null || window.nazev.Text!=source.Nazev || window.pocet.Value!=1 || window.otevreno.Checked || !window.lednice.Checked || source.Pocet!=3 || window.seznam.Count!=1)
                             throw new Exception("Copy batch failed");
+                        window.TestReleaseUi();
                         window.BuildDrawers(new int[0]);
                         window.BuildDrawers(new[]{5});
                         if(window.tab.Length!=1 || (int)window.vyber.SelectedItem!=5)throw new Exception("Drawer UI check failed");
                     }
+                }
                 }
                 return 0;
             } catch(Exception ex){if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true"){File.WriteAllText("selftest-error.txt",ex.ToString());return 1;}MessageBox.Show("Test sdílené složky se nezdařil. "+ex.GetBaseException().Message,"Můj mrazák");return 1;}

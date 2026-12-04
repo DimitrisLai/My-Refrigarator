@@ -4,7 +4,7 @@ set "CSC=%SystemRoot%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
 if not exist "%CSC%" set "CSC=%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not exist "%CSC%" goto framework
 set "BUILD=%~dp0Mrazak-setup-%RANDOM%-%RANDOM%.exe"
-"%CSC%" /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Xml.dll /r:System.Core.dll /out:"%BUILD%" "%~dp0Mrazak.cs"
+"%CSC%" /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Xml.dll /r:System.Core.dll /out:"%BUILD%" "%~dp0Mrazak.cs" "%~dp0Freezer20.cs"
 if errorlevel 1 goto error
 start "" /wait "%BUILD%" --overit
 if errorlevel 1 goto error
