@@ -1,14 +1,17 @@
 # My Freezer · Můj mrazák · Η κατάψυξή μου
 
-**2.0 FINAL · Final planned feature release for 2026**
-
-A shared freezer inventory for Windows households. Find the drawer, see which pack is open and choose what to take out today. Each Windows user can choose Czech, Greek or English and a light or dark theme.
+See what’s in your freezer, which drawer holds it and which pack you’ve already opened. Two Windows PCs can share one inventory, and each person can use English, Greek or Czech.
 
 [![Download for Windows · 2.0 FINAL ZIP](https://img.shields.io/badge/Download_for_Windows-2.0_FINAL_ZIP-086862?style=for-the-badge)](https://github.com/DimitrisLai/My-Refrigarator/releases/download/v2.0/Muj_Mrazak_Windows_2_0.zip)
 
-[Direct ZIP download](https://github.com/DimitrisLai/My-Refrigarator/releases/download/v2.0/Muj_Mrazak_Windows_2_0.zip) · [Release notes and SHA-256](https://github.com/DimitrisLai/My-Refrigarator/releases/tag/v2.0)
+[![Windows build · passed](https://img.shields.io/badge/Windows_build-passed-237647?style=flat-square)](https://github.com/DimitrisLai/My-Refrigarator/actions/runs/47389634347/job/145239198596#step:3:1)
+[![Inventory tests · passed](https://img.shields.io/badge/Inventory_tests-passed-237647?style=flat-square)](https://github.com/DimitrisLai/My-Refrigarator/actions/runs/47389634347/job/145239198596#step:4:1)
+[![ZIP and manuals · passed](https://img.shields.io/badge/ZIP_and_manuals-passed-237647?style=flat-square)](https://github.com/DimitrisLai/My-Refrigarator/actions/runs/47389634347/job/145239198596#step:5:1)
+[![Download SHA-256 · verified](https://img.shields.io/badge/Download_SHA--256-verified-237647?style=flat-square)](https://github.com/DimitrisLai/My-Refrigarator/actions/runs/47389634347/job/145239455769#step:4:1)
 
-[![Windows build, tests and packaging](https://github.com/DimitrisLai/My-Refrigarator/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/DimitrisLai/My-Refrigarator/actions/workflows/release.yml?query=branch%3Amain)
+[Release notes and checksum](https://github.com/DimitrisLai/My-Refrigarator/releases/tag/v2.0) · [User manuals](#user-manuals) · [What passed](#windows-release-checks)
+
+**2.0 is the final version.** A future update will be considered only if a serious bug is found or a new feature would make a substantial difference in everyday use.
 
 ## Start or update
 
@@ -34,7 +37,7 @@ Three printable, offline guides are included in the ZIP.
 
 ## Windows release checks
 
-Version 2.0 FINAL passed the Windows checks listed below. The packaged executable also passed after extracting the ZIP. Open **Passed Windows checks** in the [2.0 release notes](https://github.com/DimitrisLai/My-Refrigarator/releases/tag/v2.0) to see the run for this download.
+Version 2.0 FINAL passed the Windows checks listed below. The packaged executable also passed after extracting the ZIP. [View the Windows run for the published ZIP](https://github.com/DimitrisLai/My-Refrigarator/actions/runs/47389634347).
 
 | Area | What the checks exercise |
 | --- | --- |
